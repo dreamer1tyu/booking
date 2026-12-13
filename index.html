@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>代打預約問卷</title>
+<meta name="description" content="Pokémon GO 代打預約問卷：包月顧號、社群日帶抓、色百背帶抓，填完送出即可。">
+<style>
+:root{
+--bg:#eef4f2; --card:#ffffff; --ink:#13211d; --muted:#5b6f68;
+--line:#d8e4df; --teal:#0b7a6e; --teal-dark:#075e54; --teal-soft:#e2f2ee;
+--yellow:#ffcb05; --red:#e3350d; --warn-bg:#fff6d6; --warn-ink:#6b5200; --warn-line:#ecd98a;
+--err:#c62828; --err-bg:#fdecec; --ok:#0b7a6e;
+--shadow:0 10px 30px rgba(10,50,44,.10);
+--radius:18px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1513; --card:#17211e; --ink:#eef6f3; --muted:#a7bcb4;
+--line:#2a3a35; --teal:#2fbfab; --teal-dark:#25a894; --teal-soft:#17332d;
+--warn-bg:#332b10; --warn-ink:#f2d67c; --warn-line:#5c4d17;
+--err:#ff8a80; --err-bg:#3a1a1a; --ok:#2fbfab;
+--shadow:0 10px 30px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+line-height:1.55;
+padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 8px}
+
+/* ---------- header ---------- */
+header{padding:10px 2px 18px;display:flex;gap:16px;align-items:center}
+.ball{
+flex:0 0 auto;width:64px;height:64px;border-radius:50%;position:relative;overflow:hidden;
+background:linear-gradient(to bottom,#e3350d 0 46%,#1c2b27 46% 54%,#fff 54% 100%);
+border:3px solid #1c2b27;box-shadow:var(--shadow);
+}
+.ball::after{
+content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;
+background:#fff;border:4px solid #1c2b27;transform:translate(-50%,-50%);
+}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;letter-spacing:.02em}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.sub strong{color:var(--ink)}
+
+.notice{
+background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+border-radius:14px;padding:12px 14px;font-size:14.5px;margin:0 0 16px;
+}
+.notice b{font-weight:800}
+
+/* ---------- sections ---------- */
+section{
+background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+padding:18px 16px;margin:0 0 14px;box-shadow:var(--shadow);
+}
+.sec-head{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.sec-num{
+width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;
+display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto;
+}
+@media (prefers-color-scheme: dark){.sec-num{color:#06231e}}
+.sec-head h2{font-size:18px;margin:0}
+.sec-head>.hint{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+
+label.field{display:block;margin:0 0 14px}
+label.field:last-child{margin-bottom:0}
+.field-name{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.req{color:var(--red);font-weight:800}
+.opt{color:var(--muted);font-weight:400;font-size:13px}
+input[type="text"],input[type="date"],textarea,select{
+width:100%;min-height:48px;padding:11px 13px;font-size:16px;color:var(--ink);
+background:var(--bg);border:1.5px solid var(--line);border-radius:12px;outline:none;
+font-family:inherit;appearance:none;-webkit-appearance:none;
+}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+input.invalid,textarea.invalid{border-color:var(--err)}
+.field-err{display:none;color:var(--err);font-size:13.5px;margin:6px 2px 0;font-weight:600}
+.field-err.show{display:block}
+.field-help{color:var(--muted);font-size:13.5px;margin:6px 2px 0}
+
+/* ---------- service cards ---------- */
+.services{display:grid;gap:10px}
+.service{display:block;cursor:pointer}
+.service input[type="radio"]{
+appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;flex:0 0 auto;cursor:pointer;
+border:2px solid var(--muted);border-radius:50%;background:var(--card);
+}
+.service input[type="radio"]:checked{
+border-color:var(--teal);
+background:radial-gradient(circle,var(--teal) 0 6px,transparent 7px);
+}
+.service input[type="radio"]:focus-visible{outline:3px solid var(--teal-soft);outline-offset:2px}
+.service>.card{
+display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);
+border-radius:14px;padding:14px;min-height:60px;background:var(--bg);
+transition:border-color .15s,background .15s;
+}
+.service:has(input:checked)>.card{border-color:var(--teal);background:var(--teal-soft)}
+.service span.name{font-weight:800;font-size:16.5px}
+.service span.desc{display:block;color:var(--muted);font-size:13.5px;font-weight:400;margin-top:1px}
+.service>.card>.price{margin-left:auto;text-align:right;font-weight:800;color:var(--teal-dark);white-space:nowrap;font-size:16px}
+@media (prefers-color-scheme: dark){.service>.card>.price{color:var(--teal)}}
+.service>.card>.price>small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+
+/* quantity */
+.qty-box{display:none;margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:14px;background:var(--teal-soft)}
+.qty-box.show{display:block}
+.qty-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{
+width:46px;height:46px;border-radius:50%;border:1.5px solid var(--teal);
+background:var(--card);color:var(--teal-dark);font-size:22px;font-weight:800;cursor:pointer;line-height:1;
+}
+@media (prefers-color-scheme: dark){.stepper button{color:var(--teal)}}
+.stepper button:active{transform:scale(.95)}
+.stepper>.qty{min-width:44px;text-align:center;font-size:22px;font-weight:800}
+.qty-unit{color:var(--muted);font-size:14px}
+.qty-total{margin-left:auto;text-align:right}
+.qty-total>.label{display:block;color:var(--muted);font-size:13px}
+.qty-total>.amount{font-size:22px;font-weight:900;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){.qty-total>.amount{color:var(--teal)}}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+min-height:44px;padding:9px 16px;border-radius:999px;
+border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;
+}
+.chip input[type="radio"]{
+appearance:none;-webkit-appearance:none;width:19px;height:19px;margin:0;flex:0 0 auto;cursor:pointer;
+border:2px solid var(--muted);border-radius:50%;background:var(--card);
+}
+.chip input[type="radio"]:checked{
+border-color:currentColor;
+background:radial-gradient(circle,currentColor 0 4.5px,transparent 5.5px);
+}
+.chip input[type="radio"]:focus-visible{outline:3px solid var(--teal-soft);outline-offset:2px}
+.chip:has(input:checked){border-color:var(--teal);background:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){.chip:has(input:checked){color:#06231e}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+
+/* ---------- summary + submit bar ---------- */
+.summary{
+background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px;margin:0 0 14px;box-shadow:var(--shadow);
+}
+.summary h2{font-size:16px;margin:0 0 10px}
+.summary dl{margin:0;display:grid;gap:6px;font-size:14.5px}
+#summaryList>.row{display:flex;gap:10px}
+.summary dt{color:var(--muted);flex:0 0 92px}
+.summary dd{margin:0;font-weight:600;word-break:break-word}
+#summaryList dd.empty{color:var(--muted);font-weight:400}
+
+.submit-bar{
+position:fixed;left:0;right:0;bottom:0;z-index:20;
+background:color-mix(in srgb, var(--card) 92%, transparent);
+backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+border-top:1px solid var(--line);
+padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.submit-inner{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.estimate{flex:1 1 auto;min-width:0}
+.estimate>.label{display:block;color:var(--muted);font-size:12.5px}
+.estimate>.amount{font-size:21px;font-weight:900;line-height:1.2;white-space:nowrap}
+#submitBtn{
+flex:0 0 auto;min-height:54px;padding:0 30px;border:none;border-radius:999px;cursor:pointer;
+background:var(--teal);color:#fff;font-size:17px;font-weight:900;font-family:inherit;
+box-shadow:0 6px 18px rgba(11,122,110,.35);
+}
+@media (prefers-color-scheme: dark){ #submitBtn{color:#06231e}}
+#submitBtn:active{transform:scale(.98)}
+#submitBtn[disabled]{opacity:.55;cursor:wait;transform:none}
+
+.form-error{
+display:none;background:var(--err-bg);border:1px solid var(--err);color:var(--err);
+border-radius:14px;padding:13px 14px;font-size:14.5px;margin:0 0 14px;font-weight:600;
+}
+.form-error.show{display:block}
+.form-error button{
+margin-top:10px;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;
+border:1.5px solid var(--err);background:transparent;color:var(--err);
+font-weight:800;font-size:14.5px;font-family:inherit;
+}
+
+/* ---------- success ---------- */
+.success{display:none;text-align:center;padding:44px 22px 36px}
+.success.show{display:block}
+.success>.check{
+width:84px;height:84px;margin:0 auto 18px;border-radius:50%;
+background:var(--teal-soft);border:2px solid var(--teal);
+display:grid;place-items:center;font-size:42px;color:var(--teal-dark);font-weight:900;
+}
+@media (prefers-color-scheme: dark){.success>.check{color:var(--teal)}}
+.success h2{font-size:25px;margin:0 0 10px}
+.success p{color:var(--muted);margin:0 auto 8px;max-width:440px;font-size:15.5px}
+.success>.recap{
+text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;
+padding:14px 16px;margin:20px auto 0;max-width:460px;font-size:14.5px;white-space:pre-line;word-break:break-word;
+}
+.success button{
+margin-top:22px;min-height:50px;padding:0 26px;border-radius:999px;cursor:pointer;
+border:1.5px solid var(--teal);background:transparent;color:var(--teal-dark);
+font-weight:800;font-size:15.5px;font-family:inherit;
+}
+@media (prefers-color-scheme: dark){.success button{color:var(--teal)}}
+
+footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 10px 18px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="ball" aria-hidden="true"></div>
+<div>
+<h1>代打預約問卷</h1>
+<p class="sub">填好送出就完成預約申請，<strong>不用註冊、不用下載 App</strong>。我們會用你留的聯絡方式私訊確認。</p>
+</div>
+</header>
+
+<p class="notice">🔒 <b>請不要在這裡填遊戲密碼。</b>確認接單後，我們會再私訊你提供，保護你的帳號安全。</p>
+
+<form id="bookingForm" novalidate>
+<!-- 服務 -->
+<section aria-labelledby="sec-service">
+<div class="sec-head"><span class="sec-num">1</span><h2 id="sec-service">選擇服務</h2><span class="hint">單選</span></div>
+<div class="services" role="radiogroup" aria-label="服務">
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="包月顧號" data-price="350" data-unit="/月">
+<span><span class="name">包月顧號</span><span class="desc">整月日常代顧，穩定維護帳號進度</span></span>
+<span class="price">NT$350<small>／月</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="社群日帶抓" data-price="200" data-unit="/時段">
+<span><span class="name">社群日帶抓</span><span class="desc">社群日主時段帶抓，衝色違與高 IV</span></span>
+<span class="price">NT$200<small>／時段</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="色百背帶抓" data-price="150" data-unit="/隻">
+<span><span class="name">色百背帶抓</span><span class="desc">色違＋100% IV＋背景，一隻也接</span></span>
+<span class="price">NT$150<small>／隻</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="代打" data-price="" data-unit="">
+<span><span class="name">代打</span><span class="desc">活動、團體戰、任務等，需求寫在備註</span></span>
+<span class="price">待確認<small>報價後確認</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="其他" data-price="" data-unit="">
+<span><span class="name">其他</span><span class="desc">上面沒有的服務，備註告訴我們</span></span>
+<span class="price">待確認<small>報價後確認</small></span>
+</span>
+</label>
+</div>
+<p class="field-err" id="err-service">請先選擇一項服務</p>
+
+<div class="qty-box" id="qtyBox">
+<span class="field-name">色百背數量</span>
+<div class="qty-row">
+<div class="stepper">
+<button type="button" id="qtyMinus" aria-label="減少數量">−</button>
+<span class="qty" id="qtyValue" aria-live="polite">1</span>
+<button type="button" id="qtyPlus" aria-label="增加數量">＋</button>
+</div>
+<span class="qty-unit">隻 × NT$150</span>
+<div class="qty-total">
+<span class="label">試算金額</span>
+<span class="amount" id="qtyAmount">NT$150</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 日期時段 -->
+<section aria-labelledby="sec-when">
+<div class="sec-head"><span class="sec-num">2</span><h2 id="sec-when">希望日期與時段</h2><span class="hint">可先大概填</span></div>
+<div class="two">
+<label class="field">
+<span class="field-name">希望日期 <span class="opt">（選填）</span></span>
+<input type="date" id="date" name="date">
+</label>
+<div class="field">
+<span class="field-name" id="slotLabel">希望時段 <span class="opt">（選填）</span></span>
+<div class="chips" role="radiogroup" aria-labelledby="slotLabel" id="slotChips">
+<label class="chip"><input type="radio" name="slot" value="上午 09:00–12:00"><span>上午</span></label>
+<label class="chip"><input type="radio" name="slot" value="下午 14:00–17:00"><span>下午 14–17</span></label>
+<label class="chip"><input type="radio" name="slot" value="晚上 19:00–22:00"><span>晚上</span></label>
+<label class="chip"><input type="radio" name="slot" value="時間彈性，私訊協調"><span>彈性協調</span></label>
+</div>
+</div>
+</div>
+<label class="field" style="margin-top:14px">
+<span class="field-name">時段補充 <span class="opt">（選填，例：週六下午、活動主時段）</span></span>
+<input type="text" id="slotNote" name="slotNote" placeholder="有指定時間再填就好" autocomplete="off">
+</label>
+</section>
+
+<!-- 聯絡資料 -->
+<section aria-labelledby="sec-contact">
+<div class="sec-head"><span class="sec-num">3</span><h2 id="sec-contact">你的資料</h2></div>
+
+<label class="field">
+<span class="field-name">稱呼 <span class="req">*必填</span></span>
+<input type="text" id="name" name="name" placeholder="怎麼稱呼你，例：小明" autocomplete="nickname">
+<span class="field-err" id="err-name">請填你的稱呼</span>
+</label>
+
+<label class="field">
+<span class="field-name">遊戲帳號名稱／訓練家名稱 <span class="opt">（選填）</span></span>
+<input type="text" id="trainer" name="trainer" placeholder="例：FWShadowWolf99" autocomplete="off">
+<span class="field-help">只填名稱就好，不要填密碼。</span>
+</label>
+
+<div class="field">
+<span class="field-name" id="platformLabel">聯絡方式平台 <span class="req">*必填</span></span>
+<div class="chips" role="radiogroup" aria-labelledby="platformLabel">
+<label class="chip"><input type="radio" name="platform" value="Threads"><span>Threads</span></label>
+<label class="chip"><input type="radio" name="platform" value="IG"><span>IG</span></label>
+<label class="chip"><input type="radio" name="platform" value="LINE"><span>LINE</span></label>
+</div>
+<span class="field-err" id="err-platform">請選擇聯絡方式平台</span>
+</div>
+
+<label class="field" style="margin-top:14px">
+<span class="field-name">聯絡帳號 <span class="req">*必填</span></span>
+<input type="text" id="contact" name="contact" placeholder="你的帳號，例：@your_id" autocomplete="off">
+<span class="field-err" id="err-contact">請填聯絡帳號，我們才找得到你</span>
+<span class="field-help">確認接單與報價會私訊這個帳號，請確認填寫正確。</span>
+</label>
+
+<label class="field">
+<span class="field-name">備註 <span class="opt">（選填）</span></span>
+<textarea id="note" name="note" placeholder="想補充的需求、目標寶可夢、預算等都可以寫在這裡（不要寫密碼）"></textarea>
+</label>
+</section>
+
+<!-- 摘要 -->
+<div class="summary" aria-live="polite">
+<h2>送出前確認</h2>
+<dl id="summaryList"></dl>
+</div>
+
+<div class="form-error" id="formError" role="alert">
+<span id="formErrorText">送出失敗，可能是網路不穩。你的填寫內容都還在，請稍後再按一次送出。</span>
+<br><button type="button" id="copyFallback">複製預約內容（備用）</button>
+<span id="copyDone" style="display:none;margin-left:8px">已複製 ✓</span>
+</div>
+
+<footer>送出代表提出預約申請，實際接單與金額以私訊確認為準。</footer>
+
+<div class="submit-bar">
+<div class="submit-inner">
+<div class="estimate">
+<span class="label">試算金額</span>
+<span class="amount" id="estimateAmount">請先選服務</span>
+</div>
+<button type="submit" id="submitBtn">送出預約</button>
+</div>
+</div>
+</form>
+
+<!-- 成功畫面 -->
+<section class="success" id="successView" aria-live="polite">
+<div class="check" aria-hidden="true">✓</div>
+<h2>預約已送出，謝謝你！</h2>
+<p>我們已經收到你的問卷，會盡快透過你留的聯絡方式私訊確認接單與細節。</p>
+<p>提醒：遊戲密碼等確認接單後再私訊提供就好，不用現在給。</p>
+<div class="recap" id="successRecap"></div>
+<button type="button" id="againBtn">再填一筆預約</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var ENDPOINT = "https://formsubmit.co/ajax/muse-khb2@muse.ai";
+
+var form = document.getElementById("bookingForm");
+var submitBtn = document.getElementById("submitBtn");
+var qty = 1;
+
+var els = {
+name: document.getElementById("name"),
+trainer: document.getElementById("trainer"),
+contact: document.getElementById("contact"),
+date: document.getElementById("date"),
+slotNote: document.getElementById("slotNote"),
+note: document.getElementById("note"),
+qtyBox: document.getElementById("qtyBox"),
+qtyValue: document.getElementById("qtyValue"),
+qtyAmount: document.getElementById("qtyAmount"),
+estimate: document.getElementById("estimateAmount"),
+summary: document.getElementById("summaryList"),
+formError: document.getElementById("formError"),
+formErrorText: document.getElementById("formErrorText"),
+successView: document.getElementById("successView"),
+successRecap: document.getElementById("successRecap")
+};
+
+// 日期下限：今天
+var today = new Date();
+var iso = today.getFullYear() + "-" +
+String(today.getMonth()+1).padStart(2,"0") + "-" +
+String(today.getDate()).padStart(2,"0");
+els.date.min = iso;
+
+function checkedValue(name){
+var el = form.querySelector('input[name="'+name+'"]:checked');
+return el? el.value: "";
+}
+function serviceEl(){
+return form.querySelector('input[name="service"]:checked');
+}
+function money(n){ return "NT$" + n.toLocaleString("zh-TW");}
+
+function estimate(){
+var s = serviceEl();
+if(!s) return { text:"請先選服務", amount:null};
+var price = s.getAttribute("data-price");
+if(price === "" || price === null) return { text:"報價待確認", amount:null};
+var p = parseInt(price,10);
+if(s.value === "色百背帶抓"){
+return { text: money(p*qty), amount: p*qty};
+}
+return { text: money(p) + (s.getAttribute("data-unit")||""), amount: p};
+}
+
+function slotText(){
+var slot = checkedValue("slot");
+var extra = els.slotNote.value.trim();
+if(slot && extra) return slot + "（" + extra + "）";
+return slot || extra || "";
+}
+
+function collect(){
+var s = serviceEl();
+var est = estimate();
+return {
+service: s? s.value: "",
+qty: (s && s.value === "色百背帶抓")? qty: null,
+estimateText: est.text,
+estimateAmount: est.amount,
+date: els.date.value || "",
+slot: slotText(),
+name: els.name.value.trim(),
+trainer: els.trainer.value.trim(),
+platform: checkedValue("platform"),
+contact: els.contact.value.trim(),
+note: els.note.value.trim()
+};
+}
+
+function summaryRows(d){
+return [
+["服務", d.service? (d.service + (d.qty? " × " + d.qty + " 隻": "")): ""],
+["試算金額", d.service? d.estimateText: ""],
+["希望日期", d.date],
+["希望時段", d.slot],
+["稱呼", d.name],
+["訓練家名稱", d.trainer],
+["聯絡方式", (d.platform && d.contact)? (d.platform + "：" + d.contact): (d.platform || d.contact)]
+];
+}
+
+function render(){
+var d = collect();
+var s = serviceEl();
+var isShiny =!!(s && s.value === "色百背帶抓");
+els.qtyBox.classList.toggle("show", isShiny);
+els.qtyValue.textContent = qty;
+els.qtyAmount.textContent = money(150*qty);
+els.estimate.textContent = d.estimateText;
+
+var html = "";
+summaryRows(d).forEach(function(r){
+html += '<div class="row"><dt>' + r[0] + '</dt><dd' +
+(r[1]? "": ' class="empty"') + '>' +
+(r[1]? escapeHtml(r[1]): "尚未填寫") + "</dd></div>";
+});
+els.summary.innerHTML = html;
+}
+
+function escapeHtml(str){
+return String(str).replace(/[&<>"']/g, function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+function setErr(id, input, show){
+var e = document.getElementById(id);
+if(e) e.classList.toggle("show",!!show);
+if(input) input.classList.toggle("invalid",!!show);
+return!show;
+}
+
+function validate(d){
+var ok = true, firstBad = null;
+function check(pass, errId, input){
+if(!setErr(errId, input,!pass)){ ok = false; if(!firstBad) firstBad = input || document.getElementById(errId);}
+}
+check(!!d.service, "err-service", null);
+check(!!d.name, "err-name", els.name);
+check(!!d.platform, "err-platform", null);
+check(!!d.contact, "err-contact", els.contact);
+if(firstBad && firstBad.scrollIntoView){
+firstBad.scrollIntoView({behavior:"smooth", block:"center"});
+if(firstBad.focus) setTimeout(function(){ firstBad.focus({preventScroll:true});}, 350);
+}
+return ok;
+}
+
+function recapText(d){
+var lines = [""];
+lines.push("服務：" + d.service + (d.qty? " × " + d.qty + " 隻": ""));
+lines.push("試算金額：" + d.estimateText);
+if(d.date) lines.push("希望日期：" + d.date);
+if(d.slot) lines.push("希望時段：" + d.slot);
+lines.push("稱呼：" + d.name);
+if(d.trainer) lines.push("訓練家名稱：" + d.trainer);
+lines.push("聯絡方式：" + d.platform + "：" + d.contact);
+if(d.note) lines.push("備註：" + d.note);
+return lines.join("\n");
+}
+
+document.getElementById("qtyMinus").addEventListener("click", function(){
+if(qty > 1){ qty--; render();}
+});
+document.getElementById("qtyPlus").addEventListener("click", function(){
+if(qty < 99){ qty++; render();}
+});
+
+form.addEventListener("input", render);
+form.addEventListener("change", render);
+
+form.addEventListener("submit", function(ev){
+ev.preventDefault();
+els.formError.classList.remove("show");
+var d = collect();
+if(!validate(d)) return;
+
+var payload = {
+"_subject": "代打預約問卷新回覆",
+"_template": "table",
+"_captcha": "false",
+"稱呼": d.name,
+"遊戲帳號名稱／訓練家名稱": d.trainer || "（未填）",
+"聯絡方式平台": d.platform,
+"聯絡帳號": d.contact,
+"服務": d.service,
+"色百背數量": d.qty? String(d.qty): "（不適用）",
+"試算金額": d.estimateText,
+"希望日期": d.date || "（未填）",
+"希望時段": d.slot || "（未填）",
+"備註": d.note || "（無）"
+};
+
+submitBtn.disabled = true;
+submitBtn.textContent = "送出中…";
+
+fetch(ENDPOINT, {
+method: "POST",
+headers: { "Content-Type": "application/json", "Accept": "application/json"},
+body: JSON.stringify(payload)
+}).then(function(res){
+return res.json().catch(function(){ return {};}).then(function(data){
+var ok = res.ok && (data.success === true || data.success === "true" || data.success === undefined);
+if(!ok) throw new Error("submit failed");
+// 成功
+form.style.display = "none";
+els.successRecap.textContent = recapText(d);
+els.successView.classList.add("show");
+window.scrollTo({top:0, behavior:"smooth"});
+});
+}).catch(function(){
+// 失敗：保留所有填寫內容，提示稍後再試
+els.formErrorText.textContent = "送出失敗，可能是網路不穩。你的填寫內容都還在，請檢查網路後稍後再按一次「送出預約」。";
+els.formError.classList.add("show");
+els.formError.scrollIntoView({behavior:"smooth", block:"center"});
+}).finally(function(){
+submitBtn.disabled = false;
+submitBtn.textContent = "送出預約";
+});
+});
+
+document.getElementById("copyFallback").addEventListener("click", function(){
+var text = recapText(collect());
+var done = document.getElementById("copyDone");
+function show(){ done.style.display = "inline"; setTimeout(function(){ done.style.display="none";}, 2500);}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(show).catch(function(){ fallbackCopy(text); show();});
+} else { fallbackCopy(text); show();}
+});
+function fallbackCopy(text){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);
+}
+
+document.getElementById("againBtn").addEventListener("click", function(){
+form.reset();
+qty = 1;
+els.successView.classList.remove("show");
+form.style.display = "";
+render();
+window.scrollTo({top:0, behavior:"smooth"});
+});
+
+render();
+})();
+</script>
+</body>
+</html>
