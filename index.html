@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>代打預約問卷</title>
-<meta name="description" content="Pokémon GO 代打預約問卷：包月顧號、社群日帶抓、色百背帶抓，填完送出即可。">
+<meta name="description" content="Pokémon GO 代打預約問卷：包月顧號、社群日與聚焦時刻帶抓、團體戰代打、色百與包色背、GO Pass 代拚，填完送出即可。">
 <style>
 :root{
 --bg:#eef4f2; --card:#ffffff; --ink:#13211d; --muted:#5b6f68;
@@ -89,6 +89,8 @@ input.invalid,textarea.invalid{border-color:var(--err)}
 
 /* ---------- service cards ---------- */
 .services{display:grid;gap:10px}
+.group-label{font-size:13.5px;font-weight:800;color:var(--muted);margin:8px 2px 0}
+.group-label:first-child{margin-top:0}
 .service{display:block;cursor:pointer}
 .service input[type="radio"]{
 appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;flex:0 0 auto;cursor:pointer;
@@ -128,6 +130,9 @@ background:var(--card);color:var(--teal-dark);font-size:22px;font-weight:800;cur
 .qty-total>.label{display:block;color:var(--muted);font-size:13px}
 .qty-total>.amount{font-size:22px;font-weight:900;color:var(--teal-dark)}
 @media (prefers-color-scheme: dark){.qty-total>.amount{color:var(--teal)}}
+.qty-note{display:none;color:var(--teal-dark);font-size:13.5px;font-weight:700;margin:10px 2px 0}
+@media (prefers-color-scheme: dark){.qty-note{color:var(--teal)}}
+.qty-note.show{display:block}
 
 /* ---------- chips ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -238,6 +243,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 10px 18px
 <section aria-labelledby="sec-service">
 <div class="sec-head"><span class="sec-num">1</span><h2 id="sec-service">選擇服務</h2><span class="hint">單選</span></div>
 <div class="services" role="radiogroup" aria-label="服務">
+<p class="group-label">顧號與活動帶抓</p>
 <label class="service">
 <span class="card">
 <input type="radio" name="service" value="包月顧號" data-price="350" data-unit="/月">
@@ -254,15 +260,67 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 10px 18px
 </label>
 <label class="service">
 <span class="card">
-<input type="radio" name="service" value="色百背帶抓" data-price="150" data-unit="/隻">
+<input type="radio" name="service" value="聚焦時刻帶抓" data-price="100" data-unit="/時段">
+<span><span class="name">聚焦時刻帶抓</span><span class="desc">聚焦時刻主時段帶抓</span></span>
+<span class="price">NT$100<small>／時段</small></span>
+</span>
+</label>
+<p class="group-label">色違代抓（可選數量）</p>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="色百背帶抓" data-price="150" data-unit="/隻" data-qty="1" data-qty-label="色百背數量">
 <span><span class="name">色百背帶抓</span><span class="desc">色違＋100% IV＋背景，一隻也接</span></span>
 <span class="price">NT$150<small>／隻</small></span>
 </span>
 </label>
 <label class="service">
 <span class="card">
+<input type="radio" name="service" value="色百代抓" data-price="100" data-unit="/隻" data-qty="1" data-qty-label="色百數量" data-buy3get1="1">
+<span><span class="name">色百代抓</span><span class="desc">色違＋100% IV，買三送一</span></span>
+<span class="price">NT$100<small>／隻・買三送一</small></span>
+</span>
+</label>
+<p class="group-label">團體戰</p>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="團體戰代打" data-price="100" data-unit=" 起">
+<span><span class="name">團體戰代打</span><span class="desc">團體戰活動代打，最低 35 場起</span></span>
+<span class="price">NT$100<small>最低 35 場</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="單日團戰特別日" data-price="400" data-unit="/時段">
+<span><span class="name">單日團戰特別日</span><span class="desc">單日團戰特別日主時段全程代打</span></span>
+<span class="price">NT$400<small>／時段</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="團戰包色" data-price="100" data-unit="/隻" data-qty="1" data-qty-label="包色數量">
+<span><span class="name">團戰包色</span><span class="desc">團體戰包色違，一隻也接</span></span>
+<span class="price">NT$100<small>／隻</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="團戰包色背" data-price="250" data-unit="/隻" data-qty="1" data-qty-label="包色背數量">
+<span><span class="name">團戰包色背</span><span class="desc">團體戰包色違＋背景，一隻也接</span></span>
+<span class="price">NT$250<small>／隻</small></span>
+</span>
+</label>
+<p class="group-label">其他活動</p>
+<label class="service">
+<span class="card">
+<input type="radio" name="service" value="GO Pass 代拚" data-price="50" data-unit="/檔">
+<span><span class="name">GO Pass 代拚</span><span class="desc">單檔活動 GO Pass 代拚</span></span>
+<span class="price">NT$50<small>／檔</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
 <input type="radio" name="service" value="代打" data-price="" data-unit="">
-<span><span class="name">代打</span><span class="desc">活動、團體戰、任務等，需求寫在備註</span></span>
+<span><span class="name">代打</span><span class="desc">上面沒有的代打需求，寫在備註</span></span>
 <span class="price">待確認<small>報價後確認</small></span>
 </span>
 </label>
@@ -277,19 +335,20 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 10px 18px
 <p class="field-err" id="err-service">請先選擇一項服務</p>
 
 <div class="qty-box" id="qtyBox">
-<span class="field-name">色百背數量</span>
+<span class="field-name" id="qtyLabel">數量</span>
 <div class="qty-row">
 <div class="stepper">
 <button type="button" id="qtyMinus" aria-label="減少數量">−</button>
 <span class="qty" id="qtyValue" aria-live="polite">1</span>
 <button type="button" id="qtyPlus" aria-label="增加數量">＋</button>
 </div>
-<span class="qty-unit">隻 × NT$150</span>
+<span class="qty-unit" id="qtyUnit">隻 × NT$150</span>
 <div class="qty-total">
 <span class="label">試算金額</span>
 <span class="amount" id="qtyAmount">NT$150</span>
 </div>
 </div>
+<p class="qty-note" id="qtyNote"></p>
 </div>
 </section>
 
@@ -410,6 +469,9 @@ date: document.getElementById("date"),
 slotNote: document.getElementById("slotNote"),
 note: document.getElementById("note"),
 qtyBox: document.getElementById("qtyBox"),
+qtyLabel: document.getElementById("qtyLabel"),
+qtyUnit: document.getElementById("qtyUnit"),
+qtyNote: document.getElementById("qtyNote"),
 qtyValue: document.getElementById("qtyValue"),
 qtyAmount: document.getElementById("qtyAmount"),
 estimate: document.getElementById("estimateAmount"),
@@ -436,14 +498,22 @@ return form.querySelector('input[name="service"]:checked');
 }
 function money(n){ return "NT$" + n.toLocaleString("zh-TW");}
 
+function hasQty(s){ return!!(s && s.getAttribute("data-qty") === "1");}
+function paidQty(s){
+if(s && s.getAttribute("data-buy3get1") === "1"){
+return qty - Math.floor(qty/4);
+}
+return qty;
+}
 function estimate(){
 var s = serviceEl();
 if(!s) return { text:"請先選服務", amount:null};
 var price = s.getAttribute("data-price");
 if(price === "" || price === null) return { text:"報價待確認", amount:null};
 var p = parseInt(price,10);
-if(s.value === "色百背帶抓"){
-return { text: money(p*qty), amount: p*qty};
+if(hasQty(s)){
+var total = p * paidQty(s);
+return { text: money(total), amount: total};
 }
 return { text: money(p) + (s.getAttribute("data-unit")||""), amount: p};
 }
@@ -460,7 +530,9 @@ var s = serviceEl();
 var est = estimate();
 return {
 service: s? s.value: "",
-qty: (s && s.value === "色百背帶抓")? qty: null,
+qty: hasQty(s)? qty: null,
+paidQty: hasQty(s)? paidQty(s): null,
+buy3get1:!!(s && s.getAttribute("data-buy3get1") === "1"),
 estimateText: est.text,
 estimateAmount: est.amount,
 date: els.date.value || "",
@@ -473,9 +545,17 @@ note: els.note.value.trim()
 };
 }
 
+function serviceText(d){
+if(!d.service) return "";
+var text = d.service + (d.qty? " × " + d.qty + " 隻": "");
+if(d.buy3get1 && d.qty >= 4){
+text += "（買三送一，實付 " + d.paidQty + " 隻）";
+}
+return text;
+}
 function summaryRows(d){
 return [
-["服務", d.service? (d.service + (d.qty? " × " + d.qty + " 隻": "")): ""],
+["服務", serviceText(d)],
 ["試算金額", d.service? d.estimateText: ""],
 ["希望日期", d.date],
 ["希望時段", d.slot],
@@ -488,10 +568,25 @@ return [
 function render(){
 var d = collect();
 var s = serviceEl();
-var isShiny =!!(s && s.value === "色百背帶抓");
-els.qtyBox.classList.toggle("show", isShiny);
+var showQty = hasQty(s);
+els.qtyBox.classList.toggle("show", showQty);
+if(showQty){
+var unitPrice = parseInt(s.getAttribute("data-price"),10);
+els.qtyLabel.textContent = s.getAttribute("data-qty-label") || "數量";
+els.qtyUnit.textContent = "隻 × " + money(unitPrice);
+els.qtyAmount.textContent = money(unitPrice * paidQty(s));
+var free = qty - paidQty(s);
+if(d.buy3get1){
+els.qtyNote.textContent = free > 0
+? "買三送一：共 " + qty + " 隻，其中 " + free + " 隻免費，實付 " + paidQty(s) + " 隻。"
+: "買三送一：選滿 4 隻，其中 1 隻免費。";
+els.qtyNote.classList.add("show");
+} else {
+els.qtyNote.textContent = "";
+els.qtyNote.classList.remove("show");
+}
+}
 els.qtyValue.textContent = qty;
-els.qtyAmount.textContent = money(150*qty);
 els.estimate.textContent = d.estimateText;
 
 var html = "";
@@ -534,7 +629,7 @@ return ok;
 
 function recapText(d){
 var lines = [""];
-lines.push("服務：" + d.service + (d.qty? " × " + d.qty + " 隻": ""));
+lines.push("服務：" + serviceText(d));
 lines.push("試算金額：" + d.estimateText);
 if(d.date) lines.push("希望日期：" + d.date);
 if(d.slot) lines.push("希望時段：" + d.slot);
@@ -553,7 +648,10 @@ if(qty < 99){ qty++; render();}
 });
 
 form.addEventListener("input", render);
-form.addEventListener("change", render);
+form.addEventListener("change", function(ev){
+if(ev.target && ev.target.name === "service") qty = 1;
+render();
+});
 
 form.addEventListener("submit", function(ev){
 ev.preventDefault();
@@ -569,8 +667,8 @@ var payload = {
 "遊戲帳號名稱／訓練家名稱": d.trainer || "（未填）",
 "聯絡方式平台": d.platform,
 "聯絡帳號": d.contact,
-"服務": d.service,
-"色百背數量": d.qty? String(d.qty): "（不適用）",
+"服務": serviceText(d),
+"數量": d.qty? (d.qty + " 隻" + (d.buy3get1? "（買三送一，實付 " + d.paidQty + " 隻）": "")): "（不適用）",
 "試算金額": d.estimateText,
 "希望日期": d.date || "（未填）",
 "希望時段": d.slot || "（未填）",
