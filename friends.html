@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Pokémon GO 好友登記問卷：留下訓練家名稱與聯絡方式，送出後會整理加入好友名單。" />
+    <link rel="icon" href="data:," />
+    <title>好友登記問卷</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef3f1;
+        --card: #ffffff;
+        --ink: #16211d;
+        --muted: #5b6b64;
+        --line: #d7e0db;
+        --field-bg: #fbfcfb;
+        --brand: #0c5b4c;
+        --brand-ink: #ffffff;
+        --brand-soft: #e2f0ea;
+        --accent: #f2b705;
+        --danger: #b3261e;
+        --danger-bg: #fdecea;
+        --ok: #0c5b4c;
+        --ok-bg: #e2f0ea;
+        --focus: #0c7a64;
+        --shadow: 0 18px 40px rgba(12, 60, 48, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1513;
+          --card: #17211d;
+          --ink: #e8f0ec;
+          --muted: #9db3a9;
+          --line: #2b3a34;
+          --field-bg: #111a16;
+          --brand: #35b48f;
+          --brand-ink: #06231b;
+          --brand-soft: #17362c;
+          --accent: #f2b705;
+          --danger: #ff9d94;
+          --danger-bg: #3a1d1a;
+          --ok: #7fd8bb;
+          --ok-bg: #17362c;
+          --focus: #35b48f;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 620px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        margin: 0 -16px;
+        padding: 34px 24px 30px;
+        background:
+          radial-gradient(circle, rgba(255,255,255,0.16) 1.6px, transparent 1.7px) 0 0 / 22px 22px,
+          #0c5b4c;
+        color: #fff;
+        border-radius: 0 0 28px 28px;
+      }
+      @media (prefers-color-scheme: dark) {
+        header.hero { background:
+          radial-gradient(circle, rgba(255,255,255,0.10) 1.6px, transparent 1.7px) 0 0 / 22px 22px,
+          #0a3d32; }
+      }
+      .hero .badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+        background: rgba(255,255,255,0.14);
+        border: 1px solid rgba(255,255,255,0.35);
+        padding: 5px 12px; border-radius: 999px;
+      }
+      .hero .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+      .hero h1 { margin: 16px 0 8px; font-size: clamp(28px, 7vw, 38px); line-height: 1.2; font-weight: 800; }
+      .hero p { margin: 0; font-size: 16px; color: rgba(255,255,255,0.88); max-width: 30em; }
+      .hero .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .hero .steps span {
+        font-size: 13.5px; font-weight: 600;
+        background: rgba(0,0,0,0.18); border-radius: 999px; padding: 6px 12px;
+      }
+
+      /* ---------- Card / form ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 24px 20px 26px;
+        margin-top: 20px;
+      }
+      @media (min-width: 560px) { .card { padding: 30px 32px 32px; } }
+
+      .notice {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--brand-soft);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 14.5px;
+        margin-bottom: 24px;
+      }
+      .notice svg { flex: none; margin-top: 2px; }
+      .notice strong { font-weight: 800; }
+
+      .field { margin-bottom: 22px; }
+      label.q, legend.q {
+        display: block; font-size: 16.5px; font-weight: 800; margin-bottom: 4px; padding: 0;
+      }
+      .req { color: var(--danger); font-weight: 800; margin-left: 2px; }
+      .hint { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+      fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
+
+      input[type="text"], textarea {
+        width: 100%;
+        font: inherit; font-size: 17px;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 14px;
+        min-height: 52px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      input[type="text"]::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
+      input[type="text"]:focus, textarea:focus {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px var(--brand-soft);
+      }
+      input.invalid, textarea.invalid { border-color: var(--danger); }
+      .err { display: none; color: var(--danger); font-size: 14px; font-weight: 600; margin-top: 7px; }
+      .err.show { display: block; }
+
+      /* Radio pills */
+      .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+      .pills label {
+        flex: 1 1 auto;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 52px;
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--field-bg);
+        font-size: 16px; font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pills input[type="radio"] {
+        appearance: none; -webkit-appearance: none;
+        width: 20px; height: 20px; flex: none; margin: 0;
+        border: 2px solid var(--muted); border-radius: 50%;
+        display: grid; place-content: center; cursor: pointer;
+        background: transparent;
+      }
+      .pills input[type="radio"]::before {
+        content: ""; width: 10px; height: 10px; border-radius: 50%;
+        background: var(--brand); transform: scale(0);
+        transition: transform 0.12s ease;
+      }
+      .pills input[type="radio"]:checked { border-color: var(--brand); }
+      .pills input[type="radio"]:checked::before { transform: scale(1); }
+      .pills label:has(input:checked) {
+        border-color: var(--brand);
+        background: var(--brand-soft);
+      }
+      .pills label:has(input:focus-visible) {
+        box-shadow: 0 0 0 3px var(--brand-soft);
+        border-color: var(--focus);
+      }
+      .pills.two label { flex-basis: calc(50% - 5px); }
+      .pills.three label { flex-basis: calc(33.333% - 7px); padding-left: 6px; padding-right: 6px; }
+      @media (max-width: 380px) {
+        .pills.three label { flex-basis: calc(50% - 5px); }
+      }
+
+      .sub-hint {
+        display: none;
+        margin-top: 10px;
+        font-size: 14.5px;
+        background: var(--brand-soft);
+        border-radius: 10px;
+        padding: 10px 13px;
+      }
+      .sub-hint.show { display: block; }
+
+      /* Submit */
+      .submit {
+        width: 100%;
+        min-height: 56px;
+        font: inherit; font-size: 18px; font-weight: 800;
+        color: var(--brand-ink);
+        background: var(--brand);
+        border: 0; border-radius: 14px;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        margin-top: 6px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .submit:active { transform: translateY(1px); }
+      .submit:disabled { opacity: 0.65; cursor: wait; transform: none; }
+      .submit:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .spinner {
+        width: 20px; height: 20px; flex: none;
+        border: 3px solid currentColor; border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+      .submit.loading .spinner { display: block; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 1.6s; }
+        * { transition: none !important; }
+      }
+      .fineprint { text-align: center; color: var(--muted); font-size: 13.5px; margin: 14px 4px 0; }
+
+      .alert {
+        display: none;
+        border-radius: 12px;
+        padding: 13px 15px;
+        font-size: 15px; font-weight: 600;
+        margin-bottom: 18px;
+      }
+      .alert.show { display: block; }
+      .alert.error { background: var(--danger-bg); color: var(--danger); }
+
+      /* Success */
+      .success { display: none; text-align: center; padding: 10px 2px 4px; }
+      .success.show { display: block; }
+      .success .check {
+        width: 76px; height: 76px; margin: 6px auto 18px;
+        border-radius: 50%;
+        background: var(--ok-bg);
+        display: grid; place-content: center;
+      }
+      .success h2 { margin: 0 0 8px; font-size: 26px; font-weight: 800; }
+      .success p { margin: 0 auto 20px; color: var(--muted); font-size: 16px; max-width: 26em; }
+      .summary {
+        text-align: left;
+        background: var(--field-bg);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 22px;
+      }
+      .summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+      .summary dt { color: var(--muted); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+      .summary dd { margin: 0; font-size: 15.5px; font-weight: 600; word-break: break-word; }
+      .again {
+        min-height: 52px; padding: 12px 26px;
+        font: inherit; font-size: 16.5px; font-weight: 800;
+        color: var(--brand); background: transparent;
+        border: 1.5px solid var(--brand); border-radius: 14px;
+        cursor: pointer;
+      }
+      .again:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+      footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <span class="badge"><span class="dot" aria-hidden="true"></span>Pokémon GO 好友登記</span>
+        <h1>一起加好友吧！</h1>
+        <p>填完這份問卷送出後，我們會整理並加入好友名單。訓練家名稱可以填完整，也可以只填開頭幾個字。</p>
+        <div class="steps" aria-hidden="true">
+          <span>1. 填稱呼</span>
+          <span>2. 留訓練家名稱</span>
+          <span>3. 留聯絡方式</span>
+        </div>
+      </header>
+
+      <main class="card">
+        <div class="alert error" id="formAlert" role="alert"></div>
+
+        <form id="friendForm" novalidate>
+          <div class="notice">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="15" r="1.8" fill="currentColor"/>
+            </svg>
+            <span><strong>請不要填寫任何密碼。</strong>這份問卷只需要訓練家名稱與聯絡方式，我們不會向你索取密碼。</span>
+          </div>
+
+          <div class="field">
+            <label class="q" for="nickname">稱呼<span class="req" aria-hidden="true">*</span></label>
+            <p class="hint" id="nicknameHint">希望我們怎麼稱呼你？</p>
+            <input type="text" id="nickname" name="稱呼" autocomplete="nickname"
+                   placeholder="例：小明" aria-describedby="nicknameHint nicknameErr" required />
+            <p class="err" id="nicknameErr">請填寫稱呼。</p>
+          </div>
+
+          <fieldset>
+            <legend class="q">訓練家名稱要填哪一種？<span class="req" aria-hidden="true">*</span></legend>
+            <p class="hint">不方便公開完整名稱的話，只填開頭幾個字也可以，我們會再透過聯絡方式與你確認。</p>
+            <div class="pills two" id="nameTypeGroup">
+              <label>
+                <input type="radio" name="名稱類型" value="完整名稱" checked />
+                完整名稱
+              </label>
+              <label>
+                <input type="radio" name="名稱類型" value="只填開頭" />
+                只填開頭
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="q" for="trainerName">訓練家名稱<span class="req" aria-hidden="true">*</span></label>
+            <p class="hint" id="trainerHint">請填寫遊戲裡的完整訓練家名稱。</p>
+            <input type="text" id="trainerName" name="訓練家名稱" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="例：Trainer123" aria-describedby="trainerHint trainerErr" required />
+            <div class="sub-hint" id="prefixHint">只填開頭幾個字即可，例如名稱是 Trainer123，填「Train」就可以，之後我們會私訊與你確認完整名稱。</div>
+            <p class="err" id="trainerErr">請填寫訓練家名稱。</p>
+          </div>
+
+          <fieldset>
+            <legend class="q">聯絡平台<span class="req" aria-hidden="true">*</span></legend>
+            <p class="hint">選一個你最常看的，方便之後聯絡確認。</p>
+            <div class="pills three" id="platformGroup">
+              <label>
+                <input type="radio" name="聯絡平台" value="Threads" />
+                Threads
+              </label>
+              <label>
+                <input type="radio" name="聯絡平台" value="IG" />
+                IG
+              </label>
+              <label>
+                <input type="radio" name="聯絡平台" value="LINE" />
+                LINE
+              </label>
+            </div>
+            <p class="err" id="platformErr">請選擇聯絡平台。</p>
+          </fieldset>
+
+          <div class="field">
+            <label class="q" for="contactAccount">聯絡帳號<span class="req" aria-hidden="true">*</span></label>
+            <p class="hint" id="contactHint">請填寫上面所選平台的帳號。</p>
+            <input type="text" id="contactAccount" name="聯絡帳號" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="例：@your_account" aria-describedby="contactHint contactErr" required />
+            <p class="err" id="contactErr">請填寫聯絡帳號。</p>
+          </div>
+
+          <div class="field">
+            <label class="q" for="note">備註（選填）</label>
+            <p class="hint">有什麼想先說的都可以寫在這裡，例如常玩的時段、想交換的寶可夢。</p>
+            <textarea id="note" name="備註" placeholder="例：晚上比較常上線，歡迎邀請團體戰"></textarea>
+          </div>
+
+          <button type="submit" class="submit" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitText">送出問卷</span>
+          </button>
+          <p class="fineprint">送出後會整理加入好友名單，有需要會透過你留下的聯絡方式與你確認。</p>
+        </form>
+
+        <section class="success" id="successBox" aria-live="polite">
+          <div class="check" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 12.5 9.5 17.5 19.5 6.5" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2>送出成功，謝謝你！</h2>
+          <p>我們已經收到你的資料，會整理加入好友名單，之後可能透過你留下的聯絡方式與你確認。</p>
+          <div class="summary">
+            <dl id="summaryList"></dl>
+          </div>
+          <button type="button" class="again" id="againBtn">再填一份</button>
+        </section>
+      </main>
+
+      <footer>好友登記問卷 · 免註冊，填完送出即可</footer>
+    </div>
+
+    <script>
+      (function () {
+        var ENDPOINT = "https://formsubmit.co/ajax/muse-khb2@muse.ai";
+
+        var form = document.getElementById("friendForm");
+        var alertBox = document.getElementById("formAlert");
+        var submitBtn = document.getElementById("submitBtn");
+        var submitText = document.getElementById("submitText");
+        var successBox = document.getElementById("successBox");
+        var summaryList = document.getElementById("summaryList");
+
+        var nickname = document.getElementById("nickname");
+        var trainerName = document.getElementById("trainerName");
+        var trainerHint = document.getElementById("trainerHint");
+        var prefixHint = document.getElementById("prefixHint");
+        var contactAccount = document.getElementById("contactAccount");
+        var contactHint = document.getElementById("contactHint");
+        var note = document.getElementById("note");
+
+        function checkedValue(name) {
+          var el = form.querySelector('input[name="' + name + '"]:checked');
+          return el ? el.value : "";
+        }
+
+        function showErr(id, input, show) {
+          document.getElementById(id).classList.toggle("show", !!show);
+          if (input) {
+            input.classList.toggle("invalid", !!show);
+            if (show) input.setAttribute("aria-invalid", "true");
+            else input.removeAttribute("aria-invalid");
+          }
+        }
+
+        /* 名稱類型切換：提示與 placeholder 跟著變 */
+        function syncNameType() {
+          var type = checkedValue("名稱類型");
+          if (type === "只填開頭") {
+            trainerHint.textContent = "填開頭幾個字即可，不用填完整名稱。";
+            trainerName.placeholder = "例：Train（開頭幾個字）";
+            prefixHint.classList.add("show");
+          } else {
+            trainerHint.textContent = "請填寫遊戲裡的完整訓練家名稱。";
+            trainerName.placeholder = "例：Trainer123";
+            prefixHint.classList.remove("show");
+          }
+        }
+        form.querySelectorAll('input[name="名稱類型"]').forEach(function (r) {
+          r.addEventListener("change", syncNameType);
+        });
+        syncNameType();
+
+        /* 聯絡平台切換：帳號欄位提示跟著變 */
+        var platformHints = {
+          "Threads": { hint: "請填寫你的 Threads 帳號。", ph: "例：@your_account" },
+          "IG": { hint: "請填寫你的 IG 帳號。", ph: "例：@your_account" },
+          "LINE": { hint: "請填寫你的 LINE ID。", ph: "例：your_line_id" }
+        };
+        function syncPlatform() {
+          var p = checkedValue("聯絡平台");
+          if (platformHints[p]) {
+            contactHint.textContent = platformHints[p].hint;
+            contactAccount.placeholder = platformHints[p].ph;
+          }
+          if (p) showErr("platformErr", null, false);
+        }
+        form.querySelectorAll('input[name="聯絡平台"]').forEach(function (r) {
+          r.addEventListener("change", syncPlatform);
+        });
+
+        /* 輸入時即時清除錯誤 */
+        [[nickname, "nicknameErr"], [trainerName, "trainerErr"], [contactAccount, "contactErr"]]
+          .forEach(function (pair) {
+            pair[0].addEventListener("input", function () {
+              if (pair[0].value.trim()) showErr(pair[1], pair[0], false);
+            });
+          });
+
+        function validate() {
+          var firstBad = null;
+          var checks = [
+            [nickname, "nicknameErr"],
+            [trainerName, "trainerErr"],
+            [contactAccount, "contactErr"]
+          ];
+          checks.forEach(function (pair) {
+            var bad = !pair[0].value.trim();
+            showErr(pair[1], pair[0], bad);
+            if (bad && !firstBad) firstBad = pair[0];
+          });
+          var platformBad = !checkedValue("聯絡平台");
+          showErr("platformErr", null, platformBad);
+          if (platformBad && !firstBad) {
+            firstBad = form.querySelector('input[name="聯絡平台"]');
+          }
+          if (firstBad) {
+            firstBad.focus({ preventScroll: false });
+            if (firstBad.scrollIntoView) {
+              firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+          return !firstBad;
+        }
+
+        function setLoading(loading) {
+          submitBtn.disabled = loading;
+          submitBtn.classList.toggle("loading", loading);
+          submitText.textContent = loading ? "送出中…" : "送出問卷";
+        }
+
+        function showAlert(msg) {
+          alertBox.textContent = msg;
+          alertBox.classList.add("show");
+          alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function hideAlert() {
+          alertBox.textContent = "";
+          alertBox.classList.remove("show");
+        }
+
+        function showSuccess(data) {
+          var rows = [
+            ["稱呼", data["稱呼"]],
+            ["訓練家名稱", data["訓練家名稱"] + "（" + data["名稱類型"] + "）"],
+            ["聯絡方式", data["聯絡平台"] + "：" + data["聯絡帳號"]]
+          ];
+          if (data["備註"]) rows.push(["備註", data["備註"]]);
+          summaryList.innerHTML = "";
+          rows.forEach(function (row) {
+            var dt = document.createElement("dt");
+            dt.textContent = row[0];
+            var dd = document.createElement("dd");
+            dd.textContent = row[1];
+            summaryList.appendChild(dt);
+            summaryList.appendChild(dd);
+          });
+          form.style.display = "none";
+          successBox.classList.add("show");
+          successBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        document.getElementById("againBtn").addEventListener("click", function () {
+          form.reset();
+          form.querySelector('input[name="名稱類型"][value="完整名稱"]').checked = true;
+          syncNameType();
+          contactHint.textContent = "請填寫上面所選平台的帳號。";
+          contactAccount.placeholder = "例：@your_account";
+          ["nicknameErr", "trainerErr", "contactErr", "platformErr"].forEach(function (id) {
+            document.getElementById(id).classList.remove("show");
+          });
+          [nickname, trainerName, contactAccount].forEach(function (el) {
+            el.classList.remove("invalid");
+            el.removeAttribute("aria-invalid");
+          });
+          hideAlert();
+          successBox.classList.remove("show");
+          form.style.display = "";
+          nickname.focus();
+        });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          hideAlert();
+          if (!validate()) return;
+
+          var payload = {
+            "_subject": "好友問卷新回覆",
+            "稱呼": nickname.value.trim(),
+            "訓練家名稱": trainerName.value.trim(),
+            "名稱類型": checkedValue("名稱類型"),
+            "聯絡平台": checkedValue("聯絡平台"),
+            "聯絡帳號": contactAccount.value.trim(),
+            "備註": note.value.trim()
+          };
+
+          setLoading(true);
+          fetch(ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                var ok = res.ok && (data.success === true || data.success === "true");
+                if (!ok) throw new Error("submit failed");
+                return data;
+              });
+            })
+            .then(function () {
+              setLoading(false);
+              showSuccess(payload);
+            })
+            .catch(function () {
+              setLoading(false);
+              showAlert("送出失敗，可能是網路不穩定。你的填寫內容還在，請檢查網路後再按一次「送出問卷」重試。");
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
