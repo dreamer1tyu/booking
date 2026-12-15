@@ -196,6 +196,13 @@
       }
       .sub-hint.show { display: block; }
 
+      .conditional-field { display: none; }
+      .conditional-field.show { display: block; }
+      #friendCode {
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+      }
+
       /* Submit */
       .submit {
         width: 100%;
@@ -276,7 +283,7 @@
       <header class="hero">
         <span class="badge"><span class="dot" aria-hidden="true"></span>Pokémon GO 好友登記</span>
         <h1>一起加好友吧！</h1>
-        <p>填完這份問卷送出後，我們會整理並加入好友名單。訓練家名稱可以填完整，也可以只填開頭幾個字。</p>
+        <p>填完這份問卷送出後，我們會整理並加入好友名單。訓練家名稱可以填完整，也可以只填開頭幾個字；還沒加好友的話，也可以另外留下好友代碼。</p>
         <div class="steps" aria-hidden="true">
           <span>1. 填稱呼</span>
           <span>2. 留訓練家名稱</span>
@@ -294,7 +301,7 @@
               <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/>
               <circle cx="12" cy="15" r="1.8" fill="currentColor"/>
             </svg>
-            <span><strong>請不要填寫任何密碼。</strong>這份問卷只需要訓練家名稱與聯絡方式，我們不會向你索取密碼。</span>
+            <span><strong>請不要填寫任何密碼。</strong>這份問卷只需要訓練家名稱、聯絡方式與好友代碼（選填），我們不會向你索取密碼。</span>
           </div>
 
           <div class="field">
@@ -327,6 +334,30 @@
                    placeholder="例：Trainer123" aria-describedby="trainerHint trainerErr" required />
             <div class="sub-hint" id="prefixHint">只填開頭幾個字即可，例如名稱是 Trainer123，填「Train」就可以，之後我們會私訊與你確認完整名稱。</div>
             <p class="err" id="trainerErr">請填寫訓練家名稱。</p>
+          </div>
+
+          <fieldset>
+            <legend class="q">是否已加我好友？<span class="req" aria-hidden="true">*</span></legend>
+            <p class="hint">如果還沒加好友，可以再額外留下好友代碼，方便我們加你。</p>
+            <div class="pills two" id="friendStatusGroup">
+              <label>
+                <input type="radio" name="是否已加好友" value="已加好友" />
+                已加好友
+              </label>
+              <label>
+                <input type="radio" name="是否已加好友" value="還沒加好友" />
+                還沒加好友
+              </label>
+            </div>
+            <p class="err" id="friendStatusErr">請選擇是否已加我好友。</p>
+          </fieldset>
+
+          <div class="field conditional-field" id="friendCodeField">
+            <label class="q" for="friendCode">好友代碼（選填）</label>
+            <p class="hint" id="friendCodeHint">12 碼數字，可以直接貼上含空白的格式，例如 1234 5678 9012。</p>
+            <input type="text" id="friendCode" name="好友代碼" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   inputmode="numeric" placeholder="例：1234 5678 9012" aria-describedby="friendCodeHint friendCodeErr" />
+            <p class="err" id="friendCodeErr">好友代碼需為 12 碼數字，請確認後再送出。</p>
           </div>
 
           <fieldset>
@@ -406,6 +437,8 @@
         var contactAccount = document.getElementById("contactAccount");
         var contactHint = document.getElementById("contactHint");
         var note = document.getElementById("note");
+        var friendCodeField = document.getElementById("friendCodeField");
+        var friendCode = document.getElementById("friendCode");
 
         function checkedValue(name) {
           var el = form.querySelector('input[name="' + name + '"]:checked');
@@ -439,6 +472,38 @@
         });
         syncNameType();
 
+        /* 是否已加好友切換：還沒加好友才顯示好友代碼欄位（選填） */
+        function normalizeFriendCode(value) {
+          return value.replace(/\s+/g, "");
+        }
+        function formatFriendCode(value) {
+          var digits = normalizeFriendCode(value);
+          if (!/^\d{12}$/.test(digits)) return value.trim();
+          return digits.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3");
+        }
+        function syncFriendStatus() {
+          var status = checkedValue("是否已加好友");
+          var show = status === "還沒加好友";
+          friendCodeField.classList.toggle("show", show);
+          if (status) showErr("friendStatusErr", null, false);
+          if (!show) showErr("friendCodeErr", friendCode, false);
+        }
+        form.querySelectorAll('input[name="是否已加好友"]').forEach(function (r) {
+          r.addEventListener("change", syncFriendStatus);
+        });
+        syncFriendStatus();
+        friendCode.addEventListener("input", function () {
+          var digits = normalizeFriendCode(friendCode.value);
+          if (!digits || /^\d{12}$/.test(digits)) {
+            showErr("friendCodeErr", friendCode, false);
+          }
+        });
+        friendCode.addEventListener("blur", function () {
+          if (/^\d{12}$/.test(normalizeFriendCode(friendCode.value))) {
+            friendCode.value = formatFriendCode(friendCode.value);
+          }
+        });
+
         /* 聯絡平台切換：帳號欄位提示跟著變 */
         var platformHints = {
           "Threads": { hint: "請填寫你的 Threads 帳號。", ph: "例：@your_account" },
@@ -467,21 +532,26 @@
 
         function validate() {
           var firstBad = null;
-          var checks = [
-            [nickname, "nicknameErr"],
-            [trainerName, "trainerErr"],
-            [contactAccount, "contactErr"]
-          ];
-          checks.forEach(function (pair) {
-            var bad = !pair[0].value.trim();
-            showErr(pair[1], pair[0], bad);
-            if (bad && !firstBad) firstBad = pair[0];
-          });
+          function mark(input, errId, bad) {
+            showErr(errId, input, bad);
+            if (bad && !firstBad) firstBad = input;
+          }
+          mark(nickname, "nicknameErr", !nickname.value.trim());
+          mark(trainerName, "trainerErr", !trainerName.value.trim());
+          var friendStatus = checkedValue("是否已加好友");
+          showErr("friendStatusErr", null, !friendStatus);
+          if (!friendStatus && !firstBad) {
+            firstBad = form.querySelector('input[name="是否已加好友"]');
+          }
+          var codeDigits = normalizeFriendCode(friendCode.value);
+          var codeBad = friendStatus === "還沒加好友" && !!codeDigits && !/^\d{12}$/.test(codeDigits);
+          mark(friendCode, "friendCodeErr", codeBad);
           var platformBad = !checkedValue("聯絡平台");
           showErr("platformErr", null, platformBad);
           if (platformBad && !firstBad) {
             firstBad = form.querySelector('input[name="聯絡平台"]');
           }
+          mark(contactAccount, "contactErr", !contactAccount.value.trim());
           if (firstBad) {
             firstBad.focus({ preventScroll: false });
             if (firstBad.scrollIntoView) {
@@ -511,8 +581,10 @@
           var rows = [
             ["稱呼", data["稱呼"]],
             ["訓練家名稱", data["訓練家名稱"] + "（" + data["名稱類型"] + "）"],
+            ["是否已加好友", data["是否已加好友"]],
             ["聯絡方式", data["聯絡平台"] + "：" + data["聯絡帳號"]]
           ];
+          if (data["好友代碼"]) rows.splice(3, 0, ["好友代碼", data["好友代碼"]]);
           if (data["備註"]) rows.push(["備註", data["備註"]]);
           summaryList.innerHTML = "";
           rows.forEach(function (row) {
@@ -532,12 +604,13 @@
           form.reset();
           form.querySelector('input[name="名稱類型"][value="完整名稱"]').checked = true;
           syncNameType();
+          syncFriendStatus();
           contactHint.textContent = "請填寫上面所選平台的帳號。";
           contactAccount.placeholder = "例：@your_account";
-          ["nicknameErr", "trainerErr", "contactErr", "platformErr"].forEach(function (id) {
+          ["nicknameErr", "trainerErr", "friendStatusErr", "friendCodeErr", "contactErr", "platformErr"].forEach(function (id) {
             document.getElementById(id).classList.remove("show");
           });
-          [nickname, trainerName, contactAccount].forEach(function (el) {
+          [nickname, trainerName, friendCode, contactAccount].forEach(function (el) {
             el.classList.remove("invalid");
             el.removeAttribute("aria-invalid");
           });
@@ -557,6 +630,9 @@
             "稱呼": nickname.value.trim(),
             "訓練家名稱": trainerName.value.trim(),
             "名稱類型": checkedValue("名稱類型"),
+            "是否已加好友": checkedValue("是否已加好友"),
+            "好友代碼": checkedValue("是否已加好友") === "還沒加好友" && friendCode.value.trim()
+              ? formatFriendCode(friendCode.value) : "",
             "聯絡平台": checkedValue("聯絡平台"),
             "聯絡帳號": contactAccount.value.trim(),
             "備註": note.value.trim()
