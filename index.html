@@ -297,6 +297,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:6px 10px 18px
 </label>
 <label class="service">
 <span class="card">
+<input type="radio" name="service" value="簡帳代打" data-price="30" data-unit="/支" data-qty="1" data-qty-label="簡帳數量" data-qty-unit="支" data-qty-note="打完免費 6 張團體戰入場券；限 12:00 前私訊給帳號密碼（不要填在問卷裡）。">
+<span><span class="name">簡帳代打</span><span class="desc">打完免費 6 張團體戰入場券，限 12:00 前私訊給帳號密碼</span></span>
+<span class="price">NT$30<small>／支簡帳</small></span>
+</span>
+</label>
+<label class="service">
+<span class="card">
 <input type="radio" name="service" value="團戰包色" data-price="150" data-unit="/隻" data-qty="1" data-qty-label="包色數量">
 <span><span class="name">團戰包色</span><span class="desc">團體戰包色違，一隻也接</span></span>
 <span class="price">NT$150<small>／隻</small></span>
@@ -545,6 +552,7 @@ var est = estimate();
 return {
 service: s? s.value: "",
 qty: hasQty(s)? qty: null,
+qtyUnit: (s && s.getAttribute("data-qty-unit")) || "隻",
 paidQty: hasQty(s)? paidQty(s): null,
 buy3get1:!!(s && s.getAttribute("data-buy3get1") === "1"),
 estimateText: est.text,
@@ -561,7 +569,7 @@ note: els.note.value.trim()
 
 function serviceText(d){
 if(!d.service) return "";
-var text = d.service + (d.qty? " × " + d.qty + " 隻": "");
+var text = d.service + (d.qty? " × " + d.qty + " " + d.qtyUnit: "");
 if(d.buy3get1 && d.qty >= 4){
 text += "（買三送一，實付 " + d.paidQty + " 隻）";
 }
@@ -587,13 +595,16 @@ els.qtyBox.classList.toggle("show", showQty);
 if(showQty){
 var unitPrice = parseInt(s.getAttribute("data-price"),10);
 els.qtyLabel.textContent = s.getAttribute("data-qty-label") || "數量";
-els.qtyUnit.textContent = "隻 × " + money(unitPrice);
+els.qtyUnit.textContent = d.qtyUnit + " × " + money(unitPrice);
 els.qtyAmount.textContent = money(unitPrice * paidQty(s));
 var free = qty - paidQty(s);
 if(d.buy3get1){
 els.qtyNote.textContent = free > 0
 ? "買三送一：共 " + qty + " 隻，其中 " + free + " 隻免費，實付 " + paidQty(s) + " 隻。"
 : "買三送一：選滿 4 隻，其中 1 隻免費。";
+els.qtyNote.classList.add("show");
+} else if(s.getAttribute("data-qty-note")){
+els.qtyNote.textContent = s.getAttribute("data-qty-note");
 els.qtyNote.classList.add("show");
 } else {
 els.qtyNote.textContent = "";
@@ -682,7 +693,7 @@ var payload = {
 "聯絡方式平台": d.platform,
 "聯絡帳號": d.contact,
 "服務": serviceText(d),
-"數量": d.qty? (d.qty + " 隻" + (d.buy3get1? "（買三送一，實付 " + d.paidQty + " 隻）": "")): "（不適用）",
+"數量": d.qty? (d.qty + " " + d.qtyUnit + (d.buy3get1? "（買三送一，實付 " + d.paidQty + " 隻）": "")): "（不適用）",
 "試算金額": d.estimateText,
 "希望日期": d.date || "（未填）",
 "希望時段": d.slot || "（未填）",
