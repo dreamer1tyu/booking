@@ -488,7 +488,8 @@
 
     <script>
       (function () {
-        var ENDPOINT = "https://formsubmit.co/ajax/muse-khb2@muse.ai";
+        var WORKER_BASE = "https://booking-intake.hogo0927.workers.dev";
+        var clientSubmissionId = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 0x3 | 0x8); return v.toString(16); }));
 
         /* 複製主人的好友代碼（純數字，不含空白） */
         var copyCodeBtn = document.getElementById("copyCodeBtn");
@@ -709,6 +710,7 @@
         }
 
         document.getElementById("againBtn").addEventListener("click", function () {
+          clientSubmissionId = (crypto.randomUUID ? crypto.randomUUID() : clientSubmissionId);
           form.reset();
           form.querySelector('input[name="名稱類型"][value="完整名稱"]').checked = true;
           syncNameType();
@@ -733,8 +735,7 @@
           hideAlert();
           if (!validate()) return;
 
-          var payload = {
-            "_subject": "好友問卷新回覆",
+          var summaryPayload = {
             "稱呼": nickname.value.trim(),
             "訓練家名稱": trainerName.value.trim(),
             "名稱類型": checkedValue("名稱類型"),
@@ -745,9 +746,21 @@
             "聯絡帳號": contactAccount.value.trim(),
             "備註": note.value.trim()
           };
+          var payload = {
+            name: summaryPayload["稱呼"],
+            trainer: summaryPayload["訓練家名稱"],
+            trainerType: summaryPayload["名稱類型"],
+            friendStatus: summaryPayload["是否已加好友"],
+            friendCode: summaryPayload["好友代碼"],
+            platform: summaryPayload["聯絡平台"],
+            contact: summaryPayload["聯絡帳號"],
+            note: summaryPayload["備註"],
+            clientSubmissionId: clientSubmissionId,
+            website: ""
+          };
 
           setLoading(true);
-          fetch(ENDPOINT, {
+          fetch(WORKER_BASE + "/submit-friend", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -757,14 +770,14 @@
           })
             .then(function (res) {
               return res.json().catch(function () { return {}; }).then(function (data) {
-                var ok = res.ok && (data.success === true || data.success === "true");
+                var ok = res.ok && data.ok === true;
                 if (!ok) throw new Error("submit failed");
                 return data;
               });
             })
             .then(function () {
               setLoading(false);
-              showSuccess(payload);
+              showSuccess(summaryPayload);
             })
             .catch(function () {
               setLoading(false);
